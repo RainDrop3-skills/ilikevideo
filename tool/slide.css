@@ -1,0 +1,108 @@
+/* 공용 슬라이드 스타일: 1920x1080, 아래 150px은 자막 띠. 색은 아래 CSS 변수로 통일한다(바꾸면 모든 슬라이드에 적용). */
+:root{
+  --bg:#f7f6f2; --surface:#ffffff; --surface-2:#f0eee8; --text:#1d2127; --muted:#5d6672; --border:#e2ded4;
+  --accent:#2f5bd3; --accent-soft:#e7edfc; --on-accent:#ffffff;
+  --note:#2f5bd3; --note-bg:#edf2fd; --tip:#16794a; --tip-bg:#e8f5ee; --warn:#b0520a; --warn-bg:#fcf0e4;
+  --extra:#7046b8; --extra-bg:#f2edfa; --suspect:#c22f3c; --suspect-bg:#fdecee;
+  --code-bg:#f3f1ec; --code-text:#23272e; --mark:#fff0a8;
+  --shadow:0 2px 4px rgba(0,0,0,.05),0 8px 28px rgba(0,0,0,.07);
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--text);
+  font-family:"Pretendard","Malgun Gothic","Noto Sans KR","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:break-word}
+mark{background:var(--mark);color:inherit;padding:0 6px;border-radius:6px}
+strong{font-weight:800}
+
+/* 본문 영역: 1920x930 */
+.slide{position:absolute;left:0;top:0;width:1920px;height:930px;padding:70px 100px 36px;display:flex;flex-direction:column}
+.eyebrow{font-size:26px;font-weight:700;color:var(--accent);letter-spacing:.06em}
+.slide h1{font-size:76px;line-height:1.2;margin:14px 0 0;letter-spacing:-.01em}
+.slide h2{font-size:56px;line-height:1.25;margin:10px 0 30px;letter-spacing:-.01em}
+.lead{font-size:36px;color:var(--muted);line-height:1.5;margin:24px 0 0}
+.body{flex:1;display:flex;gap:56px;align-items:stretch;min-height:0}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:24px}
+.center{justify-content:center;align-items:center;text-align:center}
+
+ul.points{font-size:38px;line-height:1.5;margin:0;padding-left:1.15em}
+ul.points li{margin:0 0 18px}
+ul.points li::marker{color:var(--accent)}
+.card{background:var(--surface);border:2px solid var(--border);border-radius:26px;padding:28px 36px;box-shadow:var(--shadow);font-size:34px;line-height:1.5}
+.card h3{font-size:38px;margin:0 0 12px;color:var(--accent)}
+.card.accent{border-color:var(--accent);background:var(--accent-soft)}
+.card.tip{border-color:var(--tip);background:var(--tip-bg)} .card.tip h3{color:var(--tip)}
+.card.warn{border-color:var(--warn);background:var(--warn-bg)} .card.warn h3{color:var(--warn)}
+.card.extra{border-color:var(--extra);background:var(--extra-bg)} .card.extra h3{color:var(--extra)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.chip{display:inline-block;padding:6px 22px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:30px}
+.big{font-size:46px;font-weight:800;line-height:1.35}
+.muted{color:var(--muted)}
+.formula{font-family:"Cambria Math","Times New Roman",serif;font-size:50px;background:var(--surface);border:2px solid var(--border);border-radius:20px;padding:22px 36px;display:inline-block}
+code{font-family:Consolas,"D2Coding",monospace;background:var(--code-bg);color:var(--code-text);padding:2px 12px;border-radius:8px;font-size:.88em}
+table.t{border-collapse:collapse;font-size:32px;width:100%;background:var(--surface)}
+table.t th,table.t td{border:2px solid var(--border);padding:14px 22px;text-align:left;vertical-align:top}
+table.t th{background:var(--surface-2)}
+figure{margin:0;flex:1;min-height:0;display:flex;justify-content:center;align-items:center}
+figure svg{width:100%;height:100%;max-height:100%}
+.flow{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap}
+.flow .node{background:var(--surface);border:3px solid var(--accent);border-radius:20px;padding:22px 30px;font-size:34px;font-weight:700;text-align:center}
+.flow .arrow{font-size:52px;color:var(--accent);font-weight:800}
+
+/* 단계 표시: data-step="k" 요소는 현재 단계가 k 이상일 때 보인다. data-focus="2,3"이면 그 단계에서 강조된다. */
+.step-hidden{visibility:hidden !important}
+.step-focus{outline:7px solid var(--accent);outline-offset:8px;border-radius:18px}
+/* SVG 강조: 도형 테두리만 굵게. stroke는 자식에게 상속되므로 글자에는 외곽선을 명시적으로 끈다. */
+svg .step-focus{outline:none}
+svg .step-focus:is(rect,circle,ellipse,path,line,polyline,polygon),
+svg .step-focus > :is(rect,circle,ellipse){stroke:var(--accent) !important;stroke-width:5 !important}
+svg .step-focus text, svg .step-focus tspan, svg text.step-focus{stroke:none !important}
+svg text.step-focus{fill:var(--accent) !important}
+
+/* ── 움직임 ──────────────────────────────────────────────────────────────
+   시간은 도구가 제어한다. 모든 애니메이션의 0초 = 그 요소(또는 가장 가까운 data-step 조상)가 드러난 순간.
+   지연은 --d, 길이는 --dur 로 바꾼다. 예: style="--d:.8s;--dur:1.5s"
+   transform 대신 개별 속성(translate·scale·rotate)을 써서 요소 원래의 transform을 덮어쓰지 않는다. */
+.slide{animation:enter-fade .45s ease-out backwards}
+[data-step]{animation:enter-rise .55s cubic-bezier(.2,.7,.2,1) backwards}   /* 새로 드러나는 요소: 아래에서 떠오름 */
+svg [data-step]{animation:enter-fade .5s ease-out backwards}                 /* SVG 안: 페이드만 */
+.slide .no-enter{animation:none}
+@keyframes enter-rise{from{opacity:0;translate:0 22px}}
+@keyframes enter-fade{from{opacity:0}}
+
+/* SVG 선이 그려짐: 요소에 pathLength="1" 필수 */
+.slide .a-draw{stroke-dasharray:1;animation:a-draw var(--dur,1.2s) ease-in-out var(--d,0s) backwards}
+@keyframes a-draw{from{stroke-dashoffset:1}}
+/* SVG 선 위로 점선이 흐름(데이터·신호 흐름), 무한 반복 */
+.slide .a-flow{stroke-dasharray:16 14;animation:a-flow var(--dur,1s) linear infinite}
+@keyframes a-flow{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+/* 깜빡이며 주의 끌기(무한) / 점멸(무한) */
+.slide .a-pulse{animation:a-pulse var(--dur,1.6s) ease-in-out var(--d,0s) infinite}
+@keyframes a-pulse{50%{opacity:.35}}
+.slide .a-blink{animation:a-blink var(--dur,1s) steps(1) var(--d,0s) infinite}
+@keyframes a-blink{50%{opacity:0}}
+/* 한 번 재생되는 등장 효과 */
+.slide .a-fade{animation:enter-fade var(--dur,.6s) ease-out var(--d,0s) backwards}
+.slide .a-rise{animation:enter-rise var(--dur,.6s) cubic-bezier(.2,.7,.2,1) var(--d,0s) backwards}
+.slide .a-pop{animation:a-pop var(--dur,.6s) cubic-bezier(.3,1.6,.5,1) var(--d,0s) backwards;transform-box:fill-box;transform-origin:center}
+@keyframes a-pop{from{opacity:0;scale:.4}}
+.slide .a-slide-l{animation:a-slide-l var(--dur,.7s) cubic-bezier(.2,.7,.2,1) var(--d,0s) backwards}
+@keyframes a-slide-l{from{opacity:0;translate:-120px 0}}
+.slide .a-slide-r{animation:a-slide-r var(--dur,.7s) cubic-bezier(.2,.7,.2,1) var(--d,0s) backwards}
+@keyframes a-slide-r{from{opacity:0;translate:120px 0}}
+/* 막대가 자람(가로: 왼쪽 기준, 세로: 아래 기준) */
+.slide .a-grow-x{animation:a-grow-x var(--dur,1s) ease-out var(--d,0s) backwards;transform-box:fill-box;transform-origin:left center}
+@keyframes a-grow-x{from{scale:0 1}}
+.slide .a-grow-y{animation:a-grow-y var(--dur,1s) ease-out var(--d,0s) backwards;transform-box:fill-box;transform-origin:center bottom}
+@keyframes a-grow-y{from{scale:1 0}}
+/* 회전(무한) / 흔들림(오류·거부 표현, 2회) */
+.slide .a-spin{animation:a-spin var(--dur,2s) linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes a-spin{to{rotate:360deg}}
+.slide .a-shake{animation:a-shake .45s ease-in-out var(--d,0s) 2}
+@keyframes a-shake{25%{translate:-12px 0}75%{translate:12px 0}}
+
+/* 도구가 붙이는 요소 */
+.caption{position:absolute;left:0;right:0;bottom:0;height:150px;background:#1d2127;color:#fff;font-size:37px;line-height:1.42;
+  display:flex;align-items:center;justify-content:center;text-align:center;padding:0 150px;font-weight:500}
+.progress{position:absolute;top:0;left:0;height:8px;background:var(--accent)}
+.topic-tag{position:absolute;top:26px;right:100px;font-size:24px;color:var(--muted);font-weight:600}

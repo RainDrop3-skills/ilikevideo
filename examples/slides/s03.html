@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>s03</title></head>
+<body>
+<!-- 예시: 경로를 따라 움직이는 점(data-along), 흐르는 점선(a-flow) -->
+<div class="slide">
+  <div class="eyebrow">Part B · 3주차</div>
+  <h2>Topic과 Service는 무엇이 다를까</h2>
+  <div class="body">
+    <div class="col" style="flex:.8">
+      <div class="card accent" data-step="1" data-focus="1">
+        <h3>Topic</h3>
+        Publisher가 <strong>계속</strong> 발행하고<br>Subscriber가 매번 받는다.
+      </div>
+      <div class="card tip" data-step="2" data-focus="2">
+        <h3>Service</h3>
+        Client가 <strong>요청할 때만</strong><br>Server가 한 번 응답한다.
+      </div>
+    </div>
+    <figure class="col">
+      <svg viewBox="0 0 800 560" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker>
+          <marker id="b" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--tip)"/></marker>
+        </defs>
+        <!-- Topic: 메시지가 계속 흐른다 (같은 경로에 점 3개를 0.6초 간격으로) -->
+        <g data-step="1">
+          <rect x="20" y="40" width="230" height="100" rx="16" style="fill:var(--surface);stroke:var(--accent);stroke-width:3"/>
+          <text x="135" y="100" text-anchor="middle" style="fill:var(--text);font-size:32px;font-weight:700">Publisher</text>
+          <rect x="550" y="40" width="230" height="100" rx="16" style="fill:var(--surface);stroke:var(--accent);stroke-width:3"/>
+          <text x="665" y="100" text-anchor="middle" style="fill:var(--text);font-size:32px;font-weight:700">Subscriber</text>
+          <path id="pTopic" d="M250,90 L540,90" class="a-flow" style="fill:none;stroke:var(--accent);stroke-width:4" marker-end="url(#a)"/>
+          <text x="395" y="70" text-anchor="middle" style="fill:var(--muted);font-size:26px">/joint_states · 20 Hz</text>
+          <circle r="13" data-along="#pTopic" data-dur="1.8" data-loop data-delay="0" style="fill:var(--accent)"/>
+          <circle r="13" data-along="#pTopic" data-dur="1.8" data-loop data-delay="0.6" style="fill:var(--accent)"/>
+          <circle r="13" data-along="#pTopic" data-dur="1.8" data-loop data-delay="1.2" style="fill:var(--accent)"/>
+        </g>
+        <!-- Service: 요청이 가고(0.5초 후), 응답이 한 번 돌아온다(2.0초 후). 3.6초마다 반복 -->
+        <g data-step="2">
+          <rect x="20" y="340" width="230" height="110" rx="16" style="fill:var(--surface);stroke:var(--tip);stroke-width:3"/>
+          <text x="135" y="405" text-anchor="middle" style="fill:var(--text);font-size:32px;font-weight:700">Client</text>
+          <rect x="550" y="340" width="230" height="110" rx="16" style="fill:var(--surface);stroke:var(--tip);stroke-width:3"/>
+          <text x="665" y="405" text-anchor="middle" style="fill:var(--text);font-size:32px;font-weight:700">Server</text>
+          <path id="pReq" d="M250,370 L540,370" style="fill:none;stroke:var(--tip);stroke-width:4" marker-end="url(#b)"/>
+          <text x="395" y="352" text-anchor="middle" style="fill:var(--muted);font-size:26px">Request</text>
+          <path id="pRes" d="M550,425 L260,425" style="fill:none;stroke:var(--tip);stroke-width:4;stroke-dasharray:10 8" marker-end="url(#b)"/>
+          <text x="395" y="475" text-anchor="middle" style="fill:var(--muted);font-size:26px">Response (한 번)</text>
+          <g data-along="#pReq" data-dur="1.2" data-delay="0.5" data-loop="2.4"><rect x="-16" y="-14" width="32" height="28" rx="6" style="fill:var(--tip)"/></g>
+          <g data-along="#pRes" data-dur="1.2" data-delay="2.0" data-loop="2.4"><rect x="-16" y="-14" width="32" height="28" rx="6" style="fill:var(--warn)"/></g>
+        </g>
+      </svg>
+    </figure>
+  </div>
+</div>
+</body></html>

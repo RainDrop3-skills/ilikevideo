@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>s04</title></head>
+<body>
+<!-- 예시: window.ANIM 으로 직접 움직이는 그림(2관절 로봇팔 정기구학), 숫자 올라가기(data-count-to),
+     선 그리기(a-draw + pathLength="1"), 막대 자라기(a-grow-x), 튀어나오기(a-pop) -->
+<div class="slide">
+  <div class="eyebrow">Part A · 5주차</div>
+  <h2>관절각이 바뀌면 손끝이 어떻게 움직일까</h2>
+  <div class="body">
+    <figure class="col" style="flex:1.25">
+      <svg viewBox="0 0 900 640" xmlns="http://www.w3.org/2000/svg">
+        <!-- 바닥과 기준 좌표 -->
+        <line x1="60" y1="560" x2="860" y2="560" style="stroke:var(--border);stroke-width:4"/>
+        <rect x="380" y="560" width="120" height="40" rx="8" style="fill:var(--surface-2);stroke:var(--text);stroke-width:3"/>
+        <text x="440" y="630" text-anchor="middle" style="fill:var(--muted);font-size:26px">Base</text>
+        <!-- 손끝 궤적: ANIM이 점을 이어 그린다 -->
+        <polyline id="trace" points="" style="fill:none;stroke:var(--warn);stroke-width:4;stroke-dasharray:2 10;stroke-linecap:round"/>
+        <!-- 링크 두 개와 관절 -->
+        <line id="L1" style="stroke:var(--accent);stroke-width:22;stroke-linecap:round"/>
+        <line id="L2" style="stroke:var(--accent);stroke-width:16;stroke-linecap:round;opacity:.85"/>
+        <circle id="J1" r="20" style="fill:var(--surface);stroke:var(--text);stroke-width:5"/>
+        <circle id="J2" r="16" style="fill:var(--surface);stroke:var(--text);stroke-width:5"/>
+        <circle id="EE" r="17" style="fill:var(--warn)"/>
+        <text id="th1" style="fill:var(--accent);font-size:30px;font-weight:800"></text>
+        <text id="th2" style="fill:var(--accent);font-size:30px;font-weight:800"></text>
+      </svg>
+    </figure>
+    <div class="col" style="justify-content:center">
+      <div class="card" data-step="1">
+        <h3>정기구학 (FK)</h3>
+        관절각 θ₁, θ₂ → 손끝 위치 하나
+      </div>
+      <div class="card accent" data-step="2" data-focus="2">
+        <h3>기구학 체인</h3>
+        앞쪽 θ₁만 바꿔도<br>뒤쪽 링크와 손끝이 함께 돈다
+      </div>
+      <div class="card tip" data-step="3" data-focus="3" style="font-size:32px">
+        <h3>손끝 이동 거리</h3>
+        <div style="display:flex;align-items:center;gap:18px">
+          <div style="flex:1;height:30px;background:var(--surface-2);border-radius:15px;overflow:hidden">
+            <div class="a-grow-x" style="height:100%;width:78%;background:var(--tip);border-radius:15px;--d:.3s;--dur:1.4s"></div>
+          </div>
+          <strong><span data-count-to="41.6" data-decimals="1" data-delay="0.3" data-dur="1.4"></span> cm</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+/* 2관절 팔: 단계마다 각도를 다르게 움직인다. A.t = 지금 단계가 시작된 뒤 흐른 시간(초). */
+(function () {
+  var B = [440, 560], L1 = 230, L2 = 190;
+  function set(id, attrs) { var e = document.getElementById(id); for (var k in attrs) e.setAttribute(k, attrs[k]); }
+  window.ANIM = function (T, A) {
+    var th1 = 65, th2 = -40, tr = [];
+    if (A.step >= 2) {                          // 2단계: θ₁만 65°→120° 로 3초 동안 회전, 손끝 궤적 기록(3단계는 끝 상태 유지)
+      var tt = A.step === 2 ? A.t : 99;
+      th1 = A.lerp(65, 120, A.seg(tt, 0.4, 3.4));
+      for (var s = 0; s <= 1.0001; s += 0.04) {
+        var a = A.lerp(65, 120, A.seg(Math.min(tt, 0.4 + 3 * s), 0.4, 3.4)) * Math.PI / 180, b = a + th2 * Math.PI / 180;
+        tr.push((B[0] + L1 * Math.cos(a) + L2 * Math.cos(b)).toFixed(1) + ',' + (B[1] - L1 * Math.sin(a) - L2 * Math.sin(b)).toFixed(1));
+      }
+    }
+    var a1 = th1 * Math.PI / 180, a2 = a1 + th2 * Math.PI / 180;
+    var j2 = [B[0] + L1 * Math.cos(a1), B[1] - L1 * Math.sin(a1)];
+    var ee = [j2[0] + L2 * Math.cos(a2), j2[1] - L2 * Math.sin(a2)];
+    set('L1', {x1: B[0], y1: B[1], x2: j2[0], y2: j2[1]});
+    set('L2', {x1: j2[0], y1: j2[1], x2: ee[0], y2: ee[1]});
+    set('J1', {cx: B[0], cy: B[1]}); set('J2', {cx: j2[0], cy: j2[1]}); set('EE', {cx: ee[0], cy: ee[1]});
+    set('th1', {x: B[0] + 40, y: B[1] - 40}); document.getElementById('th1').textContent = 'θ₁ = ' + Math.round(th1) + '°';
+    set('th2', {x: j2[0] + 30, y: j2[1] + 10}); document.getElementById('th2').textContent = 'θ₂ = ' + th2 + '°';
+    document.getElementById('trace').setAttribute('points', tr.join(' '));
+  };
+  window.ANIM_UNTIL = {1: 0, 2: 3.5, 3: 0};   // 단계별로 '이 시간(초) 뒤로는 그림이 안 바뀜'. 0 = 정지
+})();
+</script>
+</body></html>
